@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market — Campaign Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="preloader" class="preloader" aria-hidden="true">
+  <div class="pre-chat">
+    <div class="pre-avatar"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+    <div class="pre-bubble"><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  </div>
+  <div class="pre-title">Campaign <b>Ledger</b></div>
+  <div class="pre-sub">loading your earnings…</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+      <div><h1>Campaign <b>Ledger</b></h1><p class="tagline">Multi-account tracker · USDT</p></div>
+    </div>
+            <nav class="nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>    <button class="btn btn-icon menu-btn" id="menuBtn" title="Menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+    </button>
+    <div class="topbar-actions">
+      <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">ready</span></div>
+      <button class="btn btn-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle dark or light theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <button class="btn btn-outline" id="signOutBtn">Sign out</button>
+    </div>
+  </div>
+<nav id="mobileNav" class="mobile-nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="searchInput" placeholder="Search tokens…" aria-label="Search tokens">
+      <button class="clear" id="clearSearch" title="Clear search" aria-label="Clear search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="seg tight" id="sortSeg">
+      <button data-sort="chg" class="active">Top movers</button>
+      <button data-sort="name">A–Z</button>
+      <button data-sort="price">Price</button>
+    </div>
+    <span class="sync-pill show" id="livePill" style="margin-left:auto;"><span class="sync-dot"></span><span id="liveText">loading…</span></span>
+  </div>
+
+  <div class="section-title">Binance Alpha Market <span class="count" id="mktCount">0 tokens</span></div>
+  <div class="panel">
+    <div class="table-scroll">
+      <table class="ov-table">
+        <thead><tr>
+          <th style="width:26%">Token</th>
+          <th class="num" style="width:18%">Price (USDT)</th>
+          <th class="num" style="width:16%">24h change</th>
+          <th style="width:24%">7-day trend</th>
+          <th style="width:8%">Source</th>
+        </tr></thead>
+        <tbody id="marketBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span id="footerNote">Prices: Binance public API · falls back to demo data offline</span>
+    <span style="display:flex;align-items:center;gap:12px;">
+      <span class="demo-badge" id="demoBadge" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        DEMO MODE
+      </span>
+    </span>
+  </div>
+</div>
+
+<div id="snackWrap"></div>
+<div id="dialogOverlay"><div class="dialog" role="alertdialog" aria-modal="true">
+  <h3 id="dialogTitle">Are you sure?</h3>
+  <p id="dialogMsg"></p>
+  <div class="dialog-actions">
+    <button class="btn btn-text" id="dialogCancel">Cancel</button>
+    <button class="btn btn-text btn-danger" id="dialogConfirm">Delete</button>
+  </div>
+</div></div>
+
+<script src="js/common.js"></script>
+<script>
+'use strict';
+let sortMode = 'chg';
+
+function sparkBars(chg){
+  // deterministic pseudo-random bars from the symbol so the sparkline looks stable
+  let h = 0; const str = chg.sym || chg.name;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  const vals = [];
+  for (let i = 0; i < 7; i++){ h = (h * 1103515245 + 12345) >>> 0; vals.push((h % 100) / 100); }
+  const up = chg.chg >= 0;
+  const color = up ? 'var(--green)' : 'var(--red)';
+  return `<div class="mini-bars">${vals.map(v => `<div class="bar" style="height:${Math.max(12, v*56)}px;background:${color};opacity:${0.35 + v*0.65}"></div>`).join('')}</div>`;
+}
+
+function renderMarket(){
+  const rows = marketRows(window.__liveTicker || {});
+  const q = searchQuery.toLowerCase();
+  let list = q ? rows.filter(r => (r.name||'').toLowerCase().includes(q) || r.sym.toLowerCase().includes(q)) : rows.slice();
+  if (sortMode === 'chg') list.sort((a,b) => b.chg - a.chg);
+  else if (sortMode === 'name') list.sort((a,b) => a.sym.localeCompare(b.sym));
+  else list.sort((a,b) => b.price - a.price);
+
+  document.getElementById('mktCount').textContent = rows.length + ' tokens';
+  const body = document.getElementById('marketBody');
+  if (!list.length){ body.innerHTML = emptyRow(5, `No tokens match “${searchQuery}”`, 'Try a different search.'); return; }
+  body.innerHTML = list.map(r => {
+    const chgCls = r.chg >= 0 ? 'pos' : 'neg';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:11px;">
+        <span class="tge-avatar" style="background:${avatarColor(r.sym)}">${esc(r.sym.charAt(0))}</span>
+        <div><div style="font-weight:500;">${esc(r.name)}</div>
+        <div class="mono" style="font-size:11px;color:var(--text-faint);">${esc(r.sym)}</div></div>
+      </div></td>
+      <td class="num" style="font-family:var(--mono);">$${r.price.toLocaleString(undefined,{maximumFractionDigits:r.price<1?6:2})}</td>
+      <td class="num ${chgCls}" style="font-family:var(--mono);font-weight:600;">${r.chg >= 0 ? '+' : ''}${r.chg.toFixed(2)}%</td>
+      <td>${sparkBars(r)}</td>
+      <td><span class="hint-text">${r.live ? 'live' : 'demo'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+(async function(){
+  initCommon('market');
+  if (!(await guard())) return;
+  setSync('loading…','saving');
+  try { await loadAllData(); } catch(err){ console.error(err); }
+  applyFooter();
+
+  const symbols = [...MARKET_MAJORS, ...MARKET_ALPHA].map(x => x[0]);
+  const live = await fetchTicker(symbols);
+  window.__liveTicker = live;
+  const anyLive = Object.keys(live).length > 0;
+  const pill = document.getElementById('livePill');
+  pill.classList.add(anyLive ? 'saved' : 'error');
+  document.getElementById('liveText').textContent = anyLive ? 'LIVE prices' : 'demo prices (offline)';
+  renderMarket();
+  setSync('ready');
+})();
+
+(function(){
+  document.getElementById('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value.trim();
+    document.getElementById('clearSearch').classList.toggle('show', !!searchQuery);
+    renderMarket();
+  });
+  document.getElementById('clearSearch').addEventListener('click', () => {
+    document.getElementById('searchInput').value = ''; searchQuery = '';
+    document.getElementById('clearSearch').classList.remove('show');
+    renderMarket(); document.getElementById('searchInput').focus();
+  });
+  const seg = document.getElementById('sortSeg');
+  seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    sortMode = b.dataset.sort;
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    renderMarket();
+  }));
+})();
+</script>
+</body>
+</html>

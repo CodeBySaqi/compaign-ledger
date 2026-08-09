@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar — Daily PNL — Campaign Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="preloader" class="preloader" aria-hidden="true">
+  <div class="pre-chat">
+    <div class="pre-avatar"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+    <div class="pre-bubble"><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  </div>
+  <div class="pre-title">Campaign <b>Ledger</b></div>
+  <div class="pre-sub">loading your earnings…</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+      <div><h1>Campaign <b>Ledger</b></h1><p class="tagline">Multi-account tracker · USDT</p></div>
+    </div>
+            <nav class="nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>    <button class="btn btn-icon menu-btn" id="menuBtn" title="Menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+    </button>
+    <div class="topbar-actions">
+      <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">ready</span></div>
+      <button class="btn btn-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle dark or light theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <button class="btn btn-outline" id="signOutBtn">Sign out</button>
+    </div>
+  </div>
+<nav id="mobileNav" class="mobile-nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="seg tight" id="rangeSeg">
+      <button data-range="month" class="active">Month</button>
+      <button data-range="all">All Time</button>
+    </div>
+    <span class="hint-text" style="margin-left:auto;">click a day to log P&L · <span class="mono">⌫</span> to delete</span>
+  </div>
+
+  <div class="summary" id="calStats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));"></div>
+
+  <div class="panel">
+    <div class="cal-toolbar">
+      <button class="btn btn-icon" id="prevMonth" title="Previous month" aria-label="Previous month">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </button>
+      <strong id="calTitle" style="font-size:15px;">August 2026</strong>
+      <button class="btn btn-icon" id="nextMonth" title="Next month" aria-label="Next month">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+      </button>
+      <button class="btn btn-text" id="todayBtn" style="margin-left:auto;">Today</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <span><i style="background:var(--green)"></i>profit</span>
+      <span><i style="background:var(--red)"></i>loss</span>
+      <span><i style="background:var(--primary-soft);border:1px solid var(--primary);"></i>has entry</span>
+      <span style="margin-left:auto;">Mini chart:</span>
+      <div class="seg tight" id="miniSeg">
+        <button data-days="7">7d</button>
+        <button data-days="15">15d</button>
+        <button data-days="30" class="active">30d</button>
+      </div>
+      <div class="mini-bars" id="miniBars" style="width:140px;height:36px;"></div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span id="footerNote">Campaign Ledger · daily P&L calendar · USDT</span>
+    <span style="display:flex;align-items:center;gap:12px;">
+      <span class="demo-badge" id="demoBadge" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        DEMO MODE
+      </span>
+      <button class="link-btn" id="resetDemoBtn" style="display:none;">Reset demo data</button>
+    </span>
+  </div>
+</div>
+
+<div id="snackWrap"></div>
+<div id="dialogOverlay"><div class="dialog" role="alertdialog" aria-modal="true">
+  <h3 id="dialogTitle">Are you sure?</h3>
+  <p id="dialogMsg"></p>
+  <div class="dialog-actions">
+    <button class="btn btn-text" id="dialogCancel">Cancel</button>
+    <button class="btn btn-text btn-danger" id="dialogConfirm">Delete</button>
+  </div>
+</div></div>
+
+<script src="js/common.js"></script>
+<script>
+'use strict';
+let calRange = 'month';       // 'month' | 'all'
+let calY = startOfToday().getFullYear();
+let calM = startOfToday().getMonth();
+let miniDays = 30;
+let editingDate = null;
+
+function iso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+function entriesForDate(dateStr){ return state.entries.filter(e => e.date === dateStr); }
+
+function renderCalStats(){
+  const relevant = calRange === 'month'
+    ? state.entries.filter(e => { const d = e.date; return d && d.slice(0,7) === calY + '-' + String(calM+1).padStart(2,'0'); })
+    : state.entries;
+  let net = 0, best = -Infinity, worst = Infinity, active = 0;
+  const days = {};
+  relevant.forEach(e => {
+    const n = entryNet(e);
+    net += n;
+    days[e.date] = (days[e.date]||0) + n;
+  });
+  Object.keys(days).forEach(k => {
+    const v = days[k]; active++;
+    if (v > best) best = v;
+    if (v < worst) worst = v;
+  });
+  if (active === 0){ best = 0; worst = 0; }
+  const wins = Object.values(days).filter(v => v > 0).length;
+  const winRate = active ? (wins / active * 100) : 0;
+  const cards = [
+    { label:'Net PNL', value: fmt(net), cls: net>0?'pos':(net<0?'neg':'neu') },
+    { label:'Win Rate', value: winRate.toFixed(0) + '%', cls:'neu' },
+    { label:'Best Day', value: fmt(best), cls:'pos' },
+    { label:'Worst Day', value: fmt(worst), cls: worst<0?'neg':'neu' },
+    { label:'Avg Daily', value: active ? fmt(net/active) : fmt(0), cls: net>=0?'pos':'neg' },
+    { label:'Active Days', value: String(active), cls:'neu' },
+  ];
+  document.getElementById('calStats').innerHTML = cards.map(c => `
+    <div class="stat-card"><div class="stat-label">${c.label}</div>
+      <div class="stat-value ${c.cls}">${c.value}</div></div>`).join('');
+}
+
+function renderCalGrid(){
+  const grid = document.getElementById('calGrid');
+  const title = document.getElementById('calTitle');
+  title.textContent = new Date(calY, calM, 1).toLocaleString(undefined, {month:'long', year:'numeric'});
+  const first = new Date(calY, calM, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(calY, calM+1, 0).getDate();
+  const todayIso = iso(startOfToday());
+  const heads = ['S','M','T','W','T','F','S'];
+  let html = heads.map(h => `<div class="cal-cell cal-head">${h}</div>`).join('');
+  for (let i = 0; i < startDow; i++) html += '<div class="cal-cell empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++){
+    const dateStr = calY + '-' + String(calM+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    const dayNet = entryDayNet(dateStr);
+    const has = state.entries.some(e => e.date === dateStr);
+    const today = dateStr === todayIso;
+    const cls = (has ? 'has' : '') + (today ? ' today' : '');
+    const amt = has ? fmt(dayNet) : '';
+    html += `<div class="cal-cell ${cls}" data-date="${dateStr}">
+      <div class="d">${d}</div>
+      ${amt ? `<span class="amt ${dayNet>0?'pos':(dayNet<0?'neg':'neu')}">${amt}</span>` : ''}
+    </div>`;
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
+    cell.addEventListener('click', () => openDayEditor(cell.dataset.date));
+  });
+}
+
+function renderMini(){
+  const days = [];
+  const today = startOfToday();
+  for (let i = miniDays - 1; i >= 0; i--){
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    days.push({ iso: iso(d), net: entryDayNet(iso(d)) });
+  }
+  const maxAbs = Math.max(1, ...days.map(x => Math.abs(x.net)));
+  const bars = days.map(x => {
+    const h = Math.max(2, Math.abs(x.net)/maxAbs*100);
+    return `<div class="bar" style="height:${h}%;background:${x.net>=0?'var(--green)':'var(--red)'};opacity:${x.net===0?0.25:0.85}" title="${x.iso}: ${fmt(x.net)}"></div>`;
+  }).join('');
+  document.getElementById('miniBars').innerHTML = bars;
+}
+
+async function openDayEditor(dateStr){
+  editingDate = dateStr;
+  const list = entriesForDate(dateStr);
+  const first = list[0] || { id:null, date:dateStr, alpha_points:0, participation:0, profit:0, loss:0, notes:'' };
+  const d = dateStr.split('-');
+  const label = new Date(Number(d[0]), Number(d[1])-1, Number(d[2])).toLocaleDateString(undefined, {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  if (document.getElementById('dayDialog')) document.getElementById('dayDialog').remove();
+  const ov = document.createElement('div');
+  ov.id = 'dayDialog';
+  ov.className = 'calc-overlay';
+  ov.innerHTML = `
+    <div class="dialog calc-dialog" style="max-width:420px;">
+      <h3>${label}</h3>
+      <p style="margin-bottom:14px;">${list.length} entry(ies) for this day.</p>
+      <div class="calc-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <label>Alpha pts<input id="ddAlpha" type="number" step="1" value="${num(first.alpha_points)}"></label>
+        <label>Participation<input id="ddPart" type="number" step="1" value="${num(first.participation)}"></label>
+        <label>Profit (USDT)<input id="ddProfit" type="number" step="0.01" value="${num(first.profit)}"></label>
+      </div>
+      <div class="calc-grid" style="grid-template-columns:1fr 1fr;">
+        <label>Loss (USDT)<input id="ddLoss" type="number" step="0.01" value="${num(first.loss)}"></label>
+        <label>Day net<input id="ddNet" type="text" readonly style="background:var(--surface-3);"></label>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="ddNotes" class="form-input" style="min-height:64px;">${esc(first.notes||'')}</textarea>
+      </div>
+      <div class="dialog-actions">
+        ${first.id ? '<button class="btn btn-text btn-danger" id="ddDel">Delete</button>' : ''}
+        <button class="btn btn-text" id="ddCancel">Cancel</button>
+        <button class="btn btn-filled" id="ddSave">Save</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  const netEl = ov.querySelector('#ddNet');
+  const updNet = () => {
+    const n = num(ov.querySelector('#ddProfit').value) - num(ov.querySelector('#ddLoss').value);
+    netEl.value = fmt(n);
+  };
+  ov.querySelectorAll('#ddProfit, #ddLoss').forEach(i => i.addEventListener('input', updNet));
+  updNet();
+  const close = () => ov.remove();
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  document.getElementById('ddCancel').addEventListener('click', close);
+  document.addEventListener('keydown', function esc(e){ if (e.key === 'Escape' && document.getElementById('dayDialog')){ document.getElementById('dayDialog').remove(); document.removeEventListener('keydown', esc); } });
+  document.getElementById('ddSave').addEventListener('click', async () => {
+    const entry = {
+      id: first.id || null,
+      date: dateStr,
+      user_id: currentUser ? currentUser.id : 'demo',
+      alpha_points: num(ov.querySelector('#ddAlpha').value),
+      participation: num(ov.querySelector('#ddPart').value),
+      profit: num(ov.querySelector('#ddProfit').value),
+      loss: num(ov.querySelector('#ddLoss').value),
+      notes: ov.querySelector('#ddNotes').value.trim()
+    };
+    setSync('saving…','saving');
+    try {
+      const saved = await saveEntryRow(entry);
+      if (saved && saved.id && !state.entries.some(e => e.id === saved.id)) state.entries.push(saved);
+      if (!saved) { const idx = state.entries.findIndex(e => e.date === dateStr && !e.id); if (idx>=0) state.entries[idx] = entry; else state.entries.push(entry); }
+      setSync('saved','saved');
+      close();
+      refreshCal();
+    } catch(err){ console.error(err); setSync('save failed','error'); showToast('Could not save entry','error'); }
+  });
+  const del = document.getElementById('ddDel');
+  if (del) del.addEventListener('click', async () => {
+    if (!await confirmDialog({ title:'Delete entry?', message:'This day’s entry will be removed.' })) return;
+    setSync('deleting…','saving');
+    try {
+      if (api.mode === 'supabase'){
+        await Promise.all(list.filter(e => e.id).map(e => deleteEntryRow(e.id)));
+      } else {
+        await deleteEntryRow(first.id);
+      }
+      state.entries = state.entries.filter(e => e.date !== dateStr);
+      setSync('saved','saved');
+      close();
+      refreshCal();
+    } catch(err){ console.error(err); setSync('delete failed','error'); }
+  });
+  ov.querySelector('#ddAlpha').focus();
+}
+
+function refreshCal(){ renderCalStats(); renderCalGrid(); renderMini(); }
+
+(function(){
+  initCommon('calendar');
+  (async () => {
+    if (!(await guard())) return;
+    setSync('loading…','saving');
+    try { await loadAllData(); } catch(err){ console.error(err); setSync('error loading data','error'); }
+    applyFooter();
+    refreshCal();
+    setSync('ready');
+  })();
+
+  document.getElementById('prevMonth').addEventListener('click', () => { calM--; if (calM < 0){ calM = 11; calY--; } refreshCal(); });
+  document.getElementById('nextMonth').addEventListener('click', () => { calM++; if (calM > 11){ calM = 0; calY++; } refreshCal(); });
+  document.getElementById('todayBtn').addEventListener('click', () => { const t = startOfToday(); calY = t.getFullYear(); calM = t.getMonth(); refreshCal(); });
+
+  const rseg = document.getElementById('rangeSeg');
+  rseg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    calRange = b.dataset.range;
+    rseg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    renderCalStats();
+  }));
+  const mseg = document.getElementById('miniSeg');
+  mseg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    miniDays = Number(b.dataset.days);
+    mseg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    renderMini();
+  }));
+})();
+</script>
+</body>
+</html>

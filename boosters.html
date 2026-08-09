@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boosters — Campaign Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="preloader" class="preloader" aria-hidden="true">
+  <div class="pre-chat">
+    <div class="pre-avatar"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+    <div class="pre-bubble"><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  </div>
+  <div class="pre-title">Campaign <b>Ledger</b></div>
+  <div class="pre-sub">loading your earnings…</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+      <div><h1>Campaign <b>Ledger</b></h1><p class="tagline">Multi-account tracker · USDT</p></div>
+    </div>
+                <nav class="nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>    <button class="btn btn-icon menu-btn" id="menuBtn" title="Menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+    </button>
+    <div class="topbar-actions">
+      <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">ready</span></div>
+      <button class="btn btn-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle dark or light theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <button class="btn btn-outline" id="signOutBtn">Sign out</button>
+    </div>
+  </div>
+<nav id="mobileNav" class="mobile-nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>
+</header>
+
+<div class="wrap">
+  <div id="alertSlot"></div>
+
+  <div class="toolbar">
+    <div class="seg tight" id="scopeSeg" title="Search scope">
+      <button data-scope="acc" class="active">This account</button>
+      <button data-scope="all">All accounts</button>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="searchInput" placeholder="Search projects…" aria-label="Search booster projects">
+      <button class="clear" id="clearSearch" title="Clear search" aria-label="Clear search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <button class="btn btn-tonal" id="calcBtn" title="Quick profit calculator (C)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7.5h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>
+      Calc
+    </button>
+    <button class="btn btn-tonal" id="exportBtn" style="margin-left:auto;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      Export CSV
+    </button>
+  </div>
+
+  <div class="section-title">Accounts <span class="count" id="accountCount">0</span></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="panel" style="margin-top:22px;">
+    <div class="panel-head">
+      <div class="title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        Booster campaigns
+      </div>
+      <span class="hint">Binance Wallet · pre-TGE tasks &amp; Alpha Points · click headers to sort</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead id="boosterHead">
+          <tr>
+            <th class="sortable" data-sortkey="project" style="width:15%">Project / token</th>
+            <th id="accColHead" class="sortable" data-sortkey="account" style="display:none;width:9%">Account</th>
+            <th class="sortable num" data-sortkey="alpha_points" style="width:7%">Alpha pts</th>
+            <th class="sortable num" data-sortkey="invested" style="width:10%">Locked</th>
+            <th class="sortable num" data-sortkey="fee" style="width:9%">Fee</th>
+            <th class="sortable num" data-sortkey="reward_value" style="width:11%">Est. reward</th>
+            <th class="sortable" data-sortkey="lockup_end" style="width:10%">Lock-up ends</th>
+            <th class="sortable" data-sortkey="daysLeft" style="width:8%">Days left</th>
+            <th class="sortable" data-sortkey="status" style="width:9%">Status</th>
+            <th class="sortable num" data-sortkey="result" style="width:10%">Result</th>
+            <th style="width:4%"></th>
+          </tr>
+        </thead>
+        <tbody id="boosterBody"></tbody>
+        <tfoot id="boosterTotals" style="display:none;"><tr>
+          <td class="tot-label">Totals</td>
+          <td id="totAccCell" style="display:none;"></td>
+          <td class="num" id="bTotAlpha"></td>
+          <td class="num" id="bTotInvested"></td>
+          <td class="num" id="bTotFees"></td>
+          <td class="num" id="bTotReward"></td>
+          <td></td><td></td><td></td>
+          <td class="num" id="bTotResult"></td><td></td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <button class="add-row" id="addBoosterBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add booster campaign
+    </button>
+  </div>
+
+  <div class="footer-note">
+    <span id="footerNote">Campaign Ledger · USDT</span>
+    <span style="display:flex;align-items:center;gap:12px;">
+      <span class="demo-badge" id="demoBadge" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        DEMO MODE
+      </span>
+      <button class="link-btn" id="resetDemoBtn" style="display:none;">Reset demo data</button>
+    </span>
+  </div>
+</div>
+
+<div id="snackWrap"></div>
+<div id="dialogOverlay"><div class="dialog" role="alertdialog" aria-modal="true">
+  <h3 id="dialogTitle">Are you sure?</h3>
+  <p id="dialogMsg"></p>
+  <div class="dialog-actions">
+    <button class="btn btn-text" id="dialogCancel">Cancel</button>
+    <button class="btn btn-text btn-danger" id="dialogConfirm">Delete</button>
+  </div>
+</div></div>
+
+<script src="js/common.js"></script>
+<script>
+'use strict';
+let scope = 'acc';
+const PAGE = 'boosters';
+const accountName = id => { const a = state.accounts.find(x => x.id === id); return a ? a.name : '—'; };
+
+function visibleBoosters(){
+  let list = scope === 'all' ? state.boosters.slice() : boostersFor(selectedAccountId).slice();
+  const q = searchQuery.toLowerCase();
+  if (q) list = list.filter(b => (b.project||'').toLowerCase().includes(q) || (b.status||'').includes(q));
+  const st = sortState[PAGE] || {key:null, dir:'asc'};
+  if (st.key === 'account'){
+    list = list.slice().sort((a,b) => {
+      const r = accountName(a.account_id).localeCompare(accountName(b.account_id));
+      return st.dir === 'asc' ? r : -r;
+    });
+  } else {
+    list = applySort(list, st.key, st.dir);
+  }
+  return list;
+}
+
+function renderBoosterTable(){
+  const acc = state.accounts.find(a => a.id === selectedAccountId);
+  if (!acc){ document.getElementById('boosterBody').innerHTML = ''; return; }
+  const allMode = scope === 'all';
+  document.getElementById('accColHead').style.display = allMode ? '' : 'none';
+  document.getElementById('totAccCell').style.display = allMode ? '' : 'none';
+
+  const list = visibleBoosters();
+  const body = document.getElementById('boosterBody');
+  const colspan = 11 + (allMode ? 1 : 0);
+
+  if (state.boosters.length === 0){
+    body.innerHTML = emptyRow(colspan, 'No booster campaigns yet', 'Track Binance Wallet pre-TGE tasks & Alpha Points here.');
+    document.getElementById('boosterTotals').style.display = 'none';
+    return;
+  }
+  if (list.length === 0){
+    body.innerHTML = emptyRow(colspan, `Nothing matches your filters`, 'Try a different search or account.');
+    document.getElementById('boosterTotals').style.display = 'none';
+    return;
+  }
+
+  body.innerHTML = list.map(b => {
+    const result = boosterResult(b);
+    const pending = b.status === 'locked';
+    const cls = pending ? 'neu' : (result>0?'pos':(result<0?'neg':'neu'));
+    const label = pending ? 'pending' : fmt(result);
+    const dl = daysLeftInfo(b);
+    return `<tr data-bid="${b.id}">
+      <td><input class="cell" data-field="project" value="${esc(b.project||'')}" placeholder="e.g. OpenEden, Mitosis"></td>
+      ${allMode ? `<td><span class="mono" style="color:var(--text-dim)">${esc(accountName(b.account_id))}</span></td>` : ''}
+      <td><input class="cell num" type="number" step="1" data-field="alpha_points" value="${num(b.alpha_points)}"></td>
+      <td><input class="cell num" type="number" step="0.01" data-field="invested" value="${num(b.invested)}"></td>
+      <td><input class="cell num" type="number" step="0.01" data-field="fee" value="${num(b.fee)}"></td>
+      <td><input class="cell num" type="number" step="0.01" data-field="reward_value" value="${num(b.reward_value)}"></td>
+      <td><input class="cell" type="date" data-field="lockup_end" value="${b.lockup_end||''}"></td>
+      <td class="computed dl-cell ${dl.cls}" style="font-size:12px;">${dl.txt}</td>
+      <td>
+        <select class="cell" data-field="status">
+          <option value="locked" ${b.status==='locked'?'selected':''}>Locked</option>
+          <option value="claimed" ${b.status==='claimed'?'selected':''}>Claimed</option>
+          <option value="missed" ${b.status==='missed'?'selected':''}>Missed</option>
+        </select>
+      </td>
+      <td class="computed res-cell ${cls}">${label}</td>
+      <td><button class="del" data-delboost="${b.id}" title="Delete" aria-label="Delete booster">${ICONS.trash}</button></td>
+    </tr>`;
+  }).join('');
+
+  updateBoosterTotals(list);
+  document.getElementById('boosterTotals').style.display = '';
+
+  body.querySelectorAll('.cell').forEach(el => {
+    const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(evt, e => {
+      const row = e.target.closest('tr');
+      const b = state.boosters.find(x => x.id === row.dataset.bid);
+      if (!b) return;
+      const field = e.target.dataset.field;
+      b[field] = (field === 'project' || field === 'lockup_end' || field === 'status') ? e.target.value : num(e.target.value);
+      const result = boosterResult(b);
+      const pending = b.status === 'locked';
+      const cls = pending ? 'neu' : (result>0?'pos':(result<0?'neg':'neu'));
+      const resCell = row.querySelector('.res-cell');
+      if (resCell){
+        resCell.textContent = pending ? 'pending' : fmt(result);
+        resCell.className = 'computed res-cell ' + cls;
+      }
+      const dl = daysLeftInfo(b);
+      const dlCell = row.querySelector('.dl-cell');
+      if (dlCell){ dlCell.textContent = dl.txt; dlCell.className = 'computed dl-cell ' + dl.cls; }
+      scheduleSave('boosters', b.id, {[field]: b[field]});
+      updateBoosterTotals(list);
+      refreshAlert();
+    });
+  });
+
+  body.querySelectorAll('[data-delboost]').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      const id = e.target.closest('button').dataset.delboost;
+      if (!await confirmDialog({ title:'Delete booster campaign?', message:'This row will be removed and can’t be undone.' })) return;
+      try { await api.remove('boosters', id); state.boosters = state.boosters.filter(b => b.id !== id); setSync('saved','saved'); }
+      catch(err){ console.error(err); setSync('save failed','error'); return; }
+      renderBoosterTable(); refreshAlert();
+    });
+  });
+
+  document.querySelectorAll('#boosterHead th.sortable').forEach(th => {
+    const st = sortState[PAGE] || {};
+    th.classList.toggle('sorted', st.key === th.dataset.sortkey);
+    th.classList.toggle('desc', st.key === th.dataset.sortkey && st.dir === 'desc');
+  });
+}
+
+function refreshAlert(){
+  document.getElementById('alertSlot').innerHTML = lockupBannerHtml();
+}
+
+function updateBoosterTotals(list){
+  const sum = f => list.reduce((s,b) => s + num(b[f]), 0);
+  const resultSum = list.reduce((s,b) => s + boosterResult(b), 0);
+  const rCls = resultSum>0?'pos':(resultSum<0?'neg':'neu');
+  document.getElementById('bTotAlpha').textContent = sum('alpha_points').toLocaleString();
+  document.getElementById('bTotInvested').textContent = fmt(sum('invested'));
+  document.getElementById('bTotFees').textContent = fmt(sum('fee'));
+  document.getElementById('bTotReward').textContent = fmt(sum('reward_value'));
+  const el = document.getElementById('bTotResult');
+  el.textContent = fmt(resultSum); el.className = 'num ' + rCls;
+}
+
+async function addBooster(){
+  if (busy.boosters) return;
+  busy.boosters = true;
+  if (!selectedAccountId) return;
+  setSync('adding…','saving');
+  try {
+    const data = await api.insert('boosters', { user_id: currentUser ? currentUser.id : 'demo', account_id: selectedAccountId, project:'', alpha_points:0, invested:0, fee:0, reward_value:0, lockup_end:null, status:'locked' });
+    state.boosters.push(data);
+    setSync('saved','saved');
+    renderBoosterTable(); refreshAlert();
+  } catch(err){ console.error(err); setSync('add failed','error'); showToast('Could not add booster campaign','error'); }
+  busy.boosters = false;
+}
+
+function renderAll(){ renderChips(); renderBoosterTable(); refreshAlert(); }
+
+(function(){
+  initCommon(PAGE);
+  window.onAccountChange = renderBoosterTable;
+  window.onSort = renderBoosterTable;
+
+  document.getElementById('exportBtn').addEventListener('click', exportCSV);
+  document.getElementById('calcBtn').addEventListener('click', openCalc);
+  document.getElementById('addBoosterBtn').addEventListener('click', addBooster);
+
+  const seg = document.getElementById('scopeSeg');
+  seg.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      scope = b.dataset.scope;
+      seg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+      renderAll();
+    });
+  });
+
+  const search = document.getElementById('searchInput');
+  const clear = document.getElementById('clearSearch');
+  search.addEventListener('input', () => {
+    searchQuery = search.value.trim();
+    clear.classList.toggle('show', !!searchQuery);
+    renderBoosterTable();
+  });
+  clear.addEventListener('click', () => {
+    search.value = ''; searchQuery = ''; clear.classList.remove('show');
+    renderBoosterTable(); search.focus();
+  });
+
+  bindSortable(document.getElementById('boosterHead'), PAGE);
+  bindKeys({ b: addBooster, c: openCalc });
+
+  (async () => {
+    if (!(await guard())) return;
+    setSync('loading…','saving');
+    try { await loadAllData(); } catch(err){
+      console.error(err); setSync('error loading data','error'); showToast('Could not load data — check your connection','error');
+    }
+    applySelectedAccount();
+    renderAll(); applyFooter();
+    setSync('ready');
+  })();
+})();
+</script>
+</body>
+</html>

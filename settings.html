@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings — Campaign Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="preloader" class="preloader" aria-hidden="true">
+  <div class="pre-chat">
+    <div class="pre-avatar"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+    <div class="pre-bubble"><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  </div>
+  <div class="pre-title">Campaign <b>Ledger</b></div>
+  <div class="pre-sub">loading your earnings…</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+      <div><h1>Campaign <b>Ledger</b></h1><p class="tagline">Multi-account tracker · USDT</p></div>
+    </div>
+                <nav class="nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>    <button class="btn btn-icon menu-btn" id="menuBtn" title="Menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+    </button>
+    <div class="topbar-actions">
+      <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">ready</span></div>
+      <button class="btn btn-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle dark or light theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <button class="btn btn-outline" id="signOutBtn">Sign out</button>
+    </div>
+  </div>
+<nav id="mobileNav" class="mobile-nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>
+</header>
+
+<div class="wrap">
+
+  <div class="section-title">Appearance</div>
+  <div class="panel">
+    <div class="setting-row">
+      <div>
+        <div class="s-label">Theme</div>
+        <div class="s-desc">Choose how Campaign Ledger looks. "System" follows your device.</div>
+      </div>
+      <div class="seg" id="themeSeg">
+        <button data-mode="light">Light</button>
+        <button data-mode="dark">Dark</button>
+        <button data-mode="system">System</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title" id="binanceHead" style="display:none;">Binance API <span class="count" style="color:var(--red);">admin only</span></div>
+  <div class="panel" id="binanceSection" style="display:none;">
+    <div class="setting-row">
+      <div>
+        <div class="s-label">API key &amp; secret</div>
+        <div class="s-desc">Stored locally on your device (demo mode) — used for live market data and, in future, private account data via a proxy.</div>
+      </div>
+    </div>
+    <div class="calc-grid" style="grid-template-columns:1fr 1fr;margin-bottom:12px;">
+      <label>API key
+        <input id="bnKey" class="form-input" type="password" placeholder="••••••••••••••••">
+      </label>
+      <label>Secret key
+        <input id="bnSecret" class="form-input" type="password" placeholder="••••••••••••••••">
+      </label>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-filled" id="bnSave">Save keys</button>
+      <button class="btn btn-outline" id="bnTest">Test connection</button>
+      <button class="btn btn-text" id="bnClear" style="color:var(--red);">Clear</button>
+      <span class="hint-text" id="bnStatus" style="flex:1;min-width:200px;"></span>
+    </div>
+    <div class="hint-text" style="margin-top:12px;">
+      Public market data (prices, market board) works without a key. Private endpoints (balances,
+      orders) can't be called from a browser for security — they need a small server proxy; add
+      your proxy URL to <span class="mono">config.js</span> as <span class="mono">PROXY_URL</span> when you have one.
+    </div>
+  </div>
+
+  <div class="section-title">Data</div>
+  <div class="panel">
+    <div class="setting-row">
+      <div>
+        <div class="s-label">Export CSV</div>
+        <div class="s-desc">Download every campaign &amp; booster as a spreadsheet file.</div>
+      </div>
+      <button class="btn btn-tonal" id="exportBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        Export CSV
+      </button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="s-label">Backup (JSON)</div>
+        <div class="s-desc">Full backup of accounts, campaigns &amp; boosters. Restore it any time.</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" id="backupBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Download
+        </button>
+        <button class="btn btn-outline" id="restoreBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0 4 4m-4-4-4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Restore
+        </button>
+        <input type="file" id="restoreFile" accept=".json,application/json" style="display:none;">
+      </div>
+    </div>
+    <div class="setting-row" id="demoResetRow" style="display:none;">
+      <div>
+        <div class="s-label">Reset demo data</div>
+        <div class="s-desc">Erase all local demo entries and start fresh with sample data.</div>
+      </div>
+      <button class="btn btn-danger" id="resetDemoBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="section-title">Account</div>
+  <div class="panel">
+    <div class="setting-row">
+      <div>
+        <div class="s-label">Signed in as</div>
+        <div class="s-desc mono" id="accountInfo">—</div>
+      </div>
+      <button class="btn btn-outline" id="signOutBtn2">Sign out</button>
+    </div>
+  </div>
+
+  <div class="section-title">About</div>
+  <div class="panel">
+    <div class="setting-row">
+      <div>
+        <div class="s-label">Quick calculator</div>
+        <div class="s-desc">Estimate profit from invested amount and ROI %.</div>
+      </div>
+      <button class="btn btn-tonal" id="calcBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7.5h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>
+        Open calculator
+      </button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="s-label">Keyboard shortcuts</div>
+        <div class="s-desc"><span class="mono">/</span> focus search · <span class="mono">A</span> add campaign · <span class="mono">B</span> add booster · <span class="mono">C</span> calculator · <span class="mono">?</span> help</div>
+      </div>
+    </div>
+  <div class="section-title">Help &amp; links</div>
+  <div class="panel">
+    <div class="setting-row">
+      <div><div class="s-label">Suggestion</div><div class="s-desc">Report bugs or request features.</div></div>
+      <a class="btn btn-outline" href="suggestion.html">Open</a>
+    </div>
+    <div class="setting-row">
+      <div><div class="s-label">Mode</div>
+        <div class="s-desc" id="modeInfo">Checking…</div></div>
+      <span class="hint-text">v3.1 · multi-page</span>
+    </div>
+  </div>
+  </div>
+
+  <div class="footer-note">
+    <span>Campaign Ledger · USDT</span>
+    <span style="display:flex;align-items:center;gap:12px;">
+      <span class="demo-badge" id="demoBadge" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        DEMO MODE
+      </span>
+    </span>
+  </div>
+</div>
+
+<div id="snackWrap"></div>
+<div id="dialogOverlay"><div class="dialog" role="alertdialog" aria-modal="true">
+  <h3 id="dialogTitle">Are you sure?</h3>
+  <p id="dialogMsg"></p>
+  <div class="dialog-actions">
+    <button class="btn btn-text" id="dialogCancel">Cancel</button>
+    <button class="btn btn-text btn-danger" id="dialogConfirm">Delete</button>
+  </div>
+</div></div>
+
+<script src="js/common.js"></script>
+<script>
+'use strict';
+
+(function(){
+  initCommon('settings');
+
+  const seg = document.getElementById('themeSeg');
+  const syncSeg = () => {
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === getThemePreference()));
+  };
+  syncSeg();
+  seg.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => { setThemePreference(b.dataset.mode); syncSeg(); });
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', exportCSV);
+  document.getElementById('backupBtn').addEventListener('click', downloadBackup);
+  document.getElementById('calcBtn').addEventListener('click', openCalc);
+
+  /* ---- Binance API keys ---- */
+  const bnCfg = getBinanceCfg();
+  const bnKeyEl = document.getElementById('bnKey');
+  const bnSecretEl = document.getElementById('bnSecret');
+  const bnStatus = document.getElementById('bnStatus');
+  bnKeyEl.value = bnCfg.apiKey || '';
+  bnSecretEl.value = bnCfg.secret || '';
+  const setBnStatus = (t, cls) => { bnStatus.textContent = t; bnStatus.style.color = cls ? 'var(--' + cls + ')' : ''; };
+  if (bnCfg.apiKey) setBnStatus('Saved (' + maskKey(bnCfg.apiKey) + ')', 'green');
+  document.getElementById('bnSave').addEventListener('click', () => {
+    const apiKey = bnKeyEl.value.trim();
+    const secret = bnSecretEl.value.trim();
+    if (!apiKey && !secret){ setBnStatus('Nothing to save.', 'red'); return; }
+    saveBinanceCfg({ apiKey, secret, enabled: !!apiKey });
+    setBnStatus('Keys saved' + (apiKey ? ' (' + maskKey(apiKey) + ')' : ''), 'green');
+    showToast('Binance keys saved locally', 'success');
+  });
+  document.getElementById('bnTest').addEventListener('click', async () => {
+    setBnStatus('Testing connection…');
+    const res = await testBinance();
+    if (res.reachable){
+      setBnStatus('Binance API reachable ✓ server time ' + new Date(res.serverTime).toLocaleTimeString(), 'green');
+      showToast('Binance API is reachable', 'success');
+    } else {
+      setBnStatus('Could not reach api.binance.com (offline / blocked here). Market data falls back to demo.', 'red');
+      showToast('Binance unreachable — using demo prices', 'error');
+    }
+  });
+  document.getElementById('bnClear').addEventListener('click', () => {
+    saveBinanceCfg({ apiKey:'', secret:'', enabled:false });
+    bnKeyEl.value = ''; bnSecretEl.value = '';
+    setBnStatus('Keys cleared.', '');
+    showToast('Binance keys cleared', 'info');
+  });
+
+  document.getElementById('restoreBtn').addEventListener('click', () => document.getElementById('restoreFile').click());
+  document.getElementById('restoreFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try { await restoreBackup(file); }
+    catch(err){ console.error(err); showToast('Restore failed — check the backup file', 'error'); }
+    e.target.value = '';
+  });
+
+  const so = document.getElementById('signOutBtn2');
+  if (so) so.addEventListener('click', signOut);
+
+  (async () => {
+    if (!(await guard())) return;
+    setSync('loading…','saving');
+    try { await loadAllData(); } catch(err){
+      console.error(err); setSync('error loading data','error'); showToast('Could not load data — check your connection','error');
+    }
+    applySelectedAccount();
+    applyFooter();
+    const info = document.getElementById('accountInfo');
+    info.textContent = api.mode === 'demo'
+      ? 'Demo user (local)'
+      : (currentUser ? currentUser.email : '—');
+    const mode = document.getElementById('modeInfo');
+    mode.textContent = api.mode === 'supabase'
+      ? 'Cloud sync — Supabase connected'
+      : 'Demo mode — data stored locally. Set keys in config.js to enable cloud sync.';
+    const resetRow = document.getElementById('demoResetRow');
+    if (api.mode === 'demo') resetRow.style.display = 'flex'; // click handled by applyFooter
+
+    // Admin-only: Binance API section
+    if (isAdmin()){
+      document.getElementById('binanceHead').style.display = '';
+      document.getElementById('binanceSection').style.display = '';
+    }
+    setSync('ready');
+  })();
+})();
+</script>
+</body>
+</html>

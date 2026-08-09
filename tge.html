@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TGE Archive — Campaign Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="preloader" class="preloader" aria-hidden="true">
+  <div class="pre-chat">
+    <div class="pre-avatar"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+    <div class="pre-bubble"><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  </div>
+  <div class="pre-title">Campaign <b>Ledger</b></div>
+  <div class="pre-sub">loading your earnings…</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+      <div><h1>Campaign <b>Ledger</b></h1><p class="tagline">Multi-account tracker · USDT</p></div>
+    </div>
+            <nav class="nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>    <button class="btn btn-icon menu-btn" id="menuBtn" title="Menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+    </button>
+    <div class="topbar-actions">
+      <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">ready</span></div>
+      <button class="btn btn-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle dark or light theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <button class="btn btn-outline" id="signOutBtn">Sign out</button>
+    </div>
+  </div>
+<nav id="mobileNav" class="mobile-nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="seg tight" id="tgeTab">
+      <button data-tab="ongoing" class="active">Ongoing</button>
+      <button data-tab="ended">Ended</button>
+    </div>
+    <span class="hint-text" style="margin-left:auto;">Exclusive TGE · Prime Sale · PreTGE events</span>
+  </div>
+
+  <div class="section-title">Booster Vesting / TGE <span class="count" id="tgeCount">0 events</span></div>
+  <div class="panel">
+    <div class="tge-grid" id="tgeGrid"></div>
+    <button class="add-row" id="addTgeBtn" style="margin-top:18px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add TGE event
+    </button>
+  </div>
+
+  <div class="footer-note">
+    <span id="footerNote">Campaign Ledger · TGE archive · countdowns auto-update</span>
+    <span style="display:flex;align-items:center;gap:12px;">
+      <span class="demo-badge" id="demoBadge" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        DEMO MODE
+      </span>
+      <button class="link-btn" id="resetDemoBtn" style="display:none;">Reset demo data</button>
+    </span>
+  </div>
+</div>
+
+<div id="snackWrap"></div>
+<div id="dialogOverlay"><div class="dialog" role="alertdialog" aria-modal="true">
+  <h3 id="dialogTitle">Are you sure?</h3>
+  <p id="dialogMsg"></p>
+  <div class="dialog-actions">
+    <button class="btn btn-text" id="dialogCancel">Cancel</button>
+    <button class="btn btn-text btn-danger" id="dialogConfirm">Delete</button>
+  </div>
+</div></div>
+
+<script src="js/common.js"></script>
+<script>
+'use strict';
+let tgeTab = 'ongoing';
+let tgeTimer = null;
+
+function renderTGE(){
+  const now = new Date();
+  const ongoing = state.tge.filter(e => new Date(e.ends_at) > now).sort((a,b) => new Date(a.ends_at) - new Date(b.ends_at));
+  const ended = state.tge.filter(e => new Date(e.ends_at) <= now).sort((a,b) => new Date(b.ends_at) - new Date(a.ends_at));
+  const list = tgeTab === 'ongoing' ? ongoing : ended;
+  document.getElementById('tgeCount').textContent = list.length + ' event' + (list.length===1?'':'s');
+  const grid = document.getElementById('tgeGrid');
+  if (!list.length){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">${ICONS.inbox}
+      <div class="e-title">${tgeTab === 'ongoing' ? 'No ongoing presales' : 'No ended events yet'}</div>
+      <div class="e-sub">${tgeTab === 'ongoing' ? 'Stay tuned for more TGE events.' : 'Add one below to start the archive.'}</div></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(e => {
+    const cd = tgeCountdown(e);
+    const fmtSale = '$' + (e.sale >= 1e9 ? (e.sale/1e9).toFixed(2) + 'B' : e.sale >= 1e6 ? (e.sale/1e6).toFixed(1) + 'M' : e.sale.toLocaleString());
+    return `<div class="tge-card">
+      <div class="tge-top">
+        <span class="tge-avatar" style="background:${avatarColor(e.token)}">${esc(e.token.charAt(0))}</span>
+        <div><div class="tge-name">${esc(e.project)}</div><div class="tge-token">${esc(e.token)}</div></div>
+      </div>
+      <span class="tge-type ${esc(e.type.replace(/\s/g,''))}">${esc(e.type)}</span>
+      <div class="tge-sale">Total Sale <b>${fmtSale}</b> ${esc(e.token)}</div>
+      <div class="tge-time">${cd.ended ? 'Ended at ' + new Date(e.ends_at).toLocaleString() : 'Ends ' + new Date(e.ends_at).toLocaleString()}</div>
+      ${cd.ended ? '' : `<div class="tge-count">${cd.txt}</div>`}
+      <div style="margin-top:auto;"><button class="del" data-deltge="${e.id}" title="Delete" aria-label="Delete event">${ICONS.trash}</button></div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('[data-deltge]').forEach(btn => {
+    btn.addEventListener('click', async e => {
+      const id = e.target.closest('button').dataset.deltge;
+      if (!await confirmDialog({ title:'Delete TGE event?', message:'This event will be removed from the archive.' })) return;
+      try { await deleteTGEEvent(id); state.tge = state.tge.filter(x => x.id !== id); setSync('saved','saved'); renderTGE(); }
+      catch(err){ console.error(err); setSync('delete failed','error'); }
+    });
+  });
+}
+
+function openTgeDialog(){
+  if (document.getElementById('tgeDialog')) document.getElementById('tgeDialog').remove();
+  const ov = document.createElement('div');
+  ov.id = 'tgeDialog';
+  ov.className = 'calc-overlay';
+  ov.innerHTML = `
+    <div class="dialog calc-dialog" style="max-width:420px;">
+      <h3>Add TGE event</h3>
+      <div class="calc-grid" style="grid-template-columns:1fr 1fr;">
+        <label>Project<input id="tgeProj" class="form-input" placeholder="e.g. Nubit's"></label>
+        <label>Token symbol<input id="tgeTok" class="form-input" placeholder="e.g. NUB"></label>
+      </div>
+      <div class="calc-grid" style="grid-template-columns:1fr 1fr;">
+        <label>Type
+          <select id="tgeType" class="form-input">
+            <option>Exclusive TGE</option>
+            <option>Prime Sale</option>
+            <option>PreTGE</option>
+          </select>
+        </label>
+        <label>Total sale (tokens)<input id="tgeSale" type="number" step="1" class="form-input" value="10000000"></label>
+      </div>
+      <div class="form-group">
+        <label>Ends at (date &amp; time)</label>
+        <input id="tgeEnds" type="datetime-local" class="form-input">
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-text" id="tgeCancel">Cancel</button>
+        <button class="btn btn-filled" id="tgeSave">Add</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  document.getElementById('tgeCancel').addEventListener('click', () => ov.remove());
+  document.addEventListener('keydown', function esc(e){ if (e.key === 'Escape' && document.getElementById('tgeDialog')){ document.getElementById('tgeDialog').remove(); document.removeEventListener('keydown', esc); } });
+  document.getElementById('tgeSave').addEventListener('click', async () => {
+    const proj = ov.querySelector('#tgeProj').value.trim();
+    const tok = ov.querySelector('#tgeTok').value.trim().toUpperCase();
+    const ends = ov.querySelector('#tgeEnds').value;
+    if (!proj || !tok || !ends){ showToast('Fill project, token and end time', 'error'); return; }
+    const ev = { user_id: currentUser ? currentUser.id : 'demo', project: proj, token: tok, type: ov.querySelector('#tgeType').value, sale: num(ov.querySelector('#tgeSale').value), ends_at: ends };
+    setSync('adding…','saving');
+    try {
+      const saved = await addTGEEvent(ev);
+      if (saved && saved.id && !state.tge.some(x => x.id === saved.id)) state.tge.push(saved);
+      setSync('saved','saved');
+      ov.remove();
+      renderTGE();
+    } catch(err){ console.error(err); setSync('add failed','error'); showToast('Could not add event','error'); }
+  });
+}
+
+(function(){
+  initCommon('tge');
+  (async () => {
+    if (!(await guard())) return;
+    setSync('loading…','saving');
+    try { await loadAllData(); } catch(err){ console.error(err); setSync('error loading data','error'); }
+    applyFooter();
+    renderTGE();
+    setSync('ready');
+    tgeTimer = setInterval(renderTGE, 60000); // refresh countdowns every minute
+  })();
+
+  document.getElementById('addTgeBtn').addEventListener('click', openTgeDialog);
+  const tab = document.getElementById('tgeTab');
+  tab.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    tgeTab = b.dataset.tab;
+    tab.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    renderTGE();
+  }));
+})();
+</script>
+</body>
+</html>

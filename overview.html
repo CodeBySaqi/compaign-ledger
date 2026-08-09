@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview — Campaign Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="preloader" class="preloader" aria-hidden="true">
+  <div class="pre-chat">
+    <div class="pre-avatar"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+    <div class="pre-bubble"><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  </div>
+  <div class="pre-title">Campaign <b>Ledger</b></div>
+  <div class="pre-sub">loading your earnings…</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 0 1 2 2V19a2 2 0 0 0-2-2H5z"/><path d="M7.5 9.5h7M7.5 13.5h4.5"/></svg></div>
+      <div><h1>Campaign <b>Ledger</b></h1><p class="tagline">Multi-account tracker · USDT</p></div>
+    </div>
+                <nav class="nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>    <button class="btn btn-icon menu-btn" id="menuBtn" title="Menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+    </button>
+    <div class="topbar-actions">
+      <div class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText">ready</span></div>
+      <button class="btn btn-icon" id="themeToggle" title="Toggle theme" aria-label="Toggle dark or light theme">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <button class="btn btn-outline" id="signOutBtn">Sign out</button>
+    </div>
+  </div>
+<nav id="mobileNav" class="mobile-nav">
+      <a href="dashboard.html" data-page="dashboard">Dashboard</a>
+      <a href="campaigns.html" data-page="campaigns">Campaigns</a>
+      <a href="boosters.html" data-page="boosters">Boosters</a>
+      <a href="overview.html" data-page="overview">Overview</a>
+      <a href="settings.html" data-page="settings">Settings</a>
+      <span class="nav-sep"></span>
+      <a href="market.html" data-page="market">Market</a>
+      <a href="calendar.html" data-page="calendar">Calendar</a>
+      <a href="calculator.html" data-page="calculator">Calculator</a>
+      <a href="tge.html" data-page="tge">TGE Archive</a>
+    </nav>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="searchInput" placeholder="Search accounts…" aria-label="Search accounts">
+      <button class="clear" id="clearSearch" title="Clear search" aria-label="Clear search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <button class="btn btn-tonal" id="exportBtn" style="margin-left:auto;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      Export CSV
+    </button>
+  </div>
+
+  <div class="section-title">All accounts <span class="count">click headers to sort</span></div>
+  <div class="panel">
+    <div class="table-scroll">
+      <table class="ov-table">
+        <thead id="ovHead">
+          <tr>
+            <th style="width:5%">#</th>
+            <th class="sortable" data-sortkey="name" style="width:18%">Account</th>
+            <th class="sortable num" data-sortkey="count" style="width:10%">Campaigns</th>
+            <th class="sortable num" data-sortkey="boosterCount" style="width:10%">Boosters</th>
+            <th class="sortable num" data-sortkey="fees" style="width:15%">Fees paid</th>
+            <th class="sortable num" data-sortkey="profit" style="width:15%">Net profit</th>
+            <th style="width:32%">Share of total profit</th>
+          </tr>
+        </thead>
+        <tbody id="overviewBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span id="footerNote">Campaign Ledger · USDT</span>
+    <span style="display:flex;align-items:center;gap:12px;">
+      <span class="demo-badge" id="demoBadge" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg>
+        DEMO MODE
+      </span>
+      <button class="link-btn" id="resetDemoBtn" style="display:none;">Reset demo data</button>
+    </span>
+  </div>
+</div>
+
+<div id="snackWrap"></div>
+<div id="dialogOverlay"><div class="dialog" role="alertdialog" aria-modal="true">
+  <h3 id="dialogTitle">Are you sure?</h3>
+  <p id="dialogMsg"></p>
+  <div class="dialog-actions">
+    <button class="btn btn-text" id="dialogCancel">Cancel</button>
+    <button class="btn btn-text btn-danger" id="dialogConfirm">Delete</button>
+  </div>
+</div></div>
+
+<script src="js/common.js"></script>
+<script>
+'use strict';
+const PAGE = 'overview';
+
+function renderOverview(){
+  let rows = state.accounts.map(a => ({a, s:accountStats(a.id)}));
+  const q = searchQuery.toLowerCase();
+  if (q) rows = rows.filter(r => r.a.name.toLowerCase().includes(q));
+
+  const st = sortState[PAGE] || {key:null, dir:'asc'};
+  if (st.key){
+    const isNum = NUM_KEYS.has(st.key);
+    rows.sort((x,y) => {
+      let va, vb;
+      if (st.key === 'name'){ va = x.a.name.toLowerCase(); vb = y.a.name.toLowerCase(); }
+      else { va = x.s[st.key]; vb = y.s[st.key]; }
+      let r;
+      if (isNum){ va = Number(va)||0; vb = Number(vb)||0; r = va - vb; }
+      else { r = va < vb ? -1 : (va > vb ? 1 : 0); }
+      return st.dir === 'asc' ? r : -r;
+    });
+  }
+
+  const totalProfit = state.accounts.reduce((s,a) => s + accountStats(a.id).profit, 0);
+  const maxAbs = Math.max(1, ...rows.map(r => Math.abs(r.s.profit)));
+  const body = document.getElementById('overviewBody');
+  if (rows.length === 0){
+    body.innerHTML = emptyRow(7, q ? `No accounts match “${searchQuery}”` : 'No accounts yet', q ? 'Try a different search.' : 'Add an account from the Campaigns page.');
+    return;
+  }
+  body.innerHTML = rows.map((r,i) => {
+    const cls = r.s.profit>0?'pos':(r.s.profit<0?'neg':'neu');
+    const barColor = r.s.profit>0?'var(--green)':(r.s.profit<0?'var(--red)':'var(--text-faint)');
+    const width = Math.min(100, Math.abs(r.s.profit)/maxAbs*100);
+    const share = totalProfit > 0 ? (r.s.profit/totalProfit*100) : 0;
+    return `<tr>
+      <td><span class="rank-badge">${i+1}</span></td>
+      <td style="font-weight:500;">${esc(r.a.name)}</td>
+      <td class="num" style="font-family:var(--mono);">${r.s.count}</td>
+      <td class="num" style="font-family:var(--mono);">${r.s.boosterCount}</td>
+      <td class="num neg" style="font-family:var(--mono);">${fmt(r.s.fees)}</td>
+      <td class="num ${cls}" style="font-family:var(--mono);">${fmt(r.s.profit)}</td>
+      <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${width}%;background:${barColor};"></div></div>
+        <span class="bar-pct">${share>0?'+':''}${share.toFixed(1)}%</span></div></td>
+    </tr>`;
+  }).join('');
+
+  document.querySelectorAll('#ovHead th.sortable').forEach(th => {
+    th.classList.toggle('sorted', st.key === th.dataset.sortkey);
+    th.classList.toggle('desc', st.key === th.dataset.sortkey && st.dir === 'desc');
+  });
+}
+
+(function(){
+  initCommon(PAGE);
+  window.onSort = renderOverview;
+  (async () => {
+    if (!(await guard())) return;
+    setSync('loading…','saving');
+    try { await loadAllData(); } catch(err){
+      console.error(err); setSync('error loading data','error'); showToast('Could not load data — check your connection','error');
+    }
+    applySelectedAccount();
+    renderOverview(); applyFooter();
+    setSync('ready');
+  })();
+
+  document.getElementById('exportBtn').addEventListener('click', exportCSV);
+  bindSortable(document.getElementById('ovHead'), PAGE);
+
+  const search = document.getElementById('searchInput');
+  const clear = document.getElementById('clearSearch');
+  search.addEventListener('input', () => {
+    searchQuery = search.value.trim();
+    clear.classList.toggle('show', !!searchQuery);
+    renderOverview();
+  });
+  clear.addEventListener('click', () => {
+    search.value = ''; searchQuery = ''; clear.classList.remove('show');
+    renderOverview(); search.focus();
+  });
+})();
+</script>
+</body>
+</html>
