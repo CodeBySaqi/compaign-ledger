@@ -8,8 +8,8 @@
       demo mode with sample data (no cloud needed).
    ========================================================= */
 
-window.SUPABASE_URL = 'YOUR-SUPABASE-URL';
-window.SUPABASE_ANON_KEY = 'YOUR-SUPABASE-ANON-KEY';
+window.SUPABASE_URL = 'https://rrinpqmyypvousfsdaic.supabase.co';
+window.SUPABASE_ANON_KEY = 'sb_publishable_D4wue04Pd2LcXt3LhqjV1Q_DMQTQ5X-';
 
 /* =========================================================
    Email notifications for the Suggestion page
